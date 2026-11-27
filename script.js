@@ -4,6 +4,12 @@ const BUSINESS_CONTACT = {
   email: "safaconstruction62@gmail.com",
   whatsapp: "+919150745668",
 };
+window.safaUpdateBusinessContact = (details) => {
+  if (!details || typeof details !== "object") return;
+  for (const key of ["phone", "email", "whatsapp"]) {
+    if (typeof details[key] === "string") BUSINESS_CONTACT[key] = details[key];
+  }
+};
 const buildWhatsAppLink = (message) => {
   const digits = BUSINESS_CONTACT.whatsapp.replace(/\D/g, "");
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
@@ -56,6 +62,7 @@ let lastInterfaceSoundAt = 0;
 
 const adminInnovationStudio = document.querySelector("#innovation-studio");
 const adminAssistant = document.querySelector(".safa-chat");
+let isAdminSession = false;
 if (adminInnovationStudio) {
   fetch("/api/admin-session", { credentials: "same-origin", cache: "no-store" })
     .then((response) => {
@@ -63,12 +70,23 @@ if (adminInnovationStudio) {
       return response.json();
     })
     .then((session) => {
-      adminInnovationStudio.hidden = session.authorized !== true;
-      if (adminAssistant) adminAssistant.hidden = session.authorized !== true;
+      isAdminSession = session.authorized === true;
+      adminInnovationStudio.hidden = !isAdminSession;
+      if (adminAssistant) {
+        adminAssistant.hidden = false;
+        if (!isAdminSession) {
+          document.querySelector("#safa-chat-notice").textContent =
+            "The public website guide is available. Secure AI replies are restricted to the authorized administrator.";
+        }
+      }
     })
     .catch((error) => {
       adminInnovationStudio.hidden = true;
-      if (adminAssistant) adminAssistant.hidden = true;
+      if (adminAssistant) {
+        adminAssistant.hidden = false;
+        document.querySelector("#safa-chat-notice").textContent =
+          "The public website guide is available. Secure AI access could not be verified.";
+      }
       console.warn("Admin-only Innovation Studio remains hidden because access could not be verified.", error);
     });
 }
@@ -1491,6 +1509,64 @@ const showcaseItems = [
     type: "project",
   })),
 ];
+window.safaRegisterPublishedProject = (project) => {
+  const grid = document.querySelector("#published-projects");
+  if (!grid || !project?.id || grid.querySelector(`[data-project-id="${CSS.escape(project.id)}"]`)) return;
+  let projectImage = "";
+  if (typeof project.cover_image_url === "string" && project.cover_image_url.trim()) {
+    try {
+      const parsed = new URL(project.cover_image_url, window.location.origin);
+      if (["https:", "http:"].includes(parsed.protocol)) projectImage = parsed.href;
+    } catch {
+      projectImage = "";
+    }
+  }
+  const card = document.createElement(projectImage ? "button" : "article");
+  card.className = `project-card published-project-card${projectImage ? "" : " published-project-no-image"}`;
+  card.dataset.projectId = project.id;
+  card.setAttribute("aria-label", `${project.title} — SAFA CONSTRUCTION project`);
+  if (projectImage) {
+    card.type = "button";
+    card.dataset.cursorLabel = "OPEN";
+    const image = document.createElement("span");
+    image.className = "project-image";
+    image.style.backgroundImage = `url("${projectImage}")`;
+    card.append(image);
+  }
+  const metadata = document.createElement("span");
+  metadata.className = "project-meta";
+  const publication = document.createElement("span");
+  publication.textContent = "SAFA CONSTRUCTION · PUBLISHED PROJECT";
+  const location = document.createElement("span");
+  location.textContent = project.location || "SAFA";
+  metadata.append(publication, location);
+  const title = document.createElement("span");
+  title.className = "project-title";
+  title.textContent = project.title;
+  if (projectImage) {
+    const arrow = document.createElement("span");
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "↗";
+    title.append(" ", arrow);
+  }
+  const description = document.createElement("span");
+  description.className = "project-description";
+  description.textContent = project.description || "A SAFA CONSTRUCTION project.";
+  card.append(metadata, title, description);
+  if (!projectImage) {
+    const enquiry = document.createElement("a");
+    enquiry.href = "#contact";
+    enquiry.className = "text-link";
+    enquiry.textContent = "Enquire about this project ↗";
+    card.append(enquiry);
+  }
+  grid.append(card);
+  if (projectImage) {
+    const item = { element: card, title: project.title, description: project.description || "", image: projectImage, type: "project" };
+    showcaseItems.push(item);
+    card.addEventListener("click", () => openShowcase(item));
+  }
+};
 let activeProjectShowcase = null;
 let activeShowcaseIndex = 0;
 let projectShowcaseRun = 0;
@@ -2884,6 +2960,7 @@ const estimateForm = document.querySelector("#estimate-form");
 const estimateResult = document.querySelector("#estimate-result");
 const calculatorActions = document.querySelector("#calculator-actions");
 let latestEstimate = null;
+let quoteRequest = false;
 
 estimateForm.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -2949,9 +3026,10 @@ estimateForm.addEventListener("submit", (event) => {
 document.querySelector("#print-estimate").addEventListener("click", () => window.print());
 document.querySelector("#estimate-enquiry").addEventListener("click", () => {
   if (!latestEstimate) return;
+  quoteRequest = true;
   document.querySelector("#project-type").value = "New home";
   document.querySelector("#contact-location").value = latestEstimate.location === "Not specified" ? "" : latestEstimate.location;
-  document.querySelector("#requirements").value = `Please discuss an illustrative construction estimate for ${latestEstimate.area} sq. ft., ${latestEstimate.floors} floor(s), ${latestEstimate.quality} finish. Sample range: ${formatINR(latestEstimate.estimateTotal * 0.9)}–${formatINR(latestEstimate.estimateTotal * 1.15)}.`;
+  document.querySelector("#requirements").value = `Please discuss an illustrative construction estimate for ${latestEstimate.area} sq. ft., ${latestEstimate.floors} floor(s), ${latestEstimate.quality} finish. Sample range: ${formatINR(latestEstimate.estimateTotal * 0.9)}–${formatINR(latestEstimate.estimateTotal * 1.1)}.`;
 });
 
 const contactForm = document.querySelector("#contact-form");
@@ -3000,27 +3078,62 @@ Object.values(contactLinks).forEach((link) => link.addEventListener("click", (ev
   }
 }));
 
-contactForm.addEventListener("submit", (event) => {
+contactForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!contactForm.reportValidity()) return;
-  if (!BUSINESS_CONTACT.email) {
-    setFeedback("Your details have not been sent or stored. Configure a verified company email in script.js, then try again.");
-    return;
-  }
   const data = new FormData(contactForm);
-  const subject = encodeURIComponent(`SAFA CONSTRUCTION enquiry — ${data.get("projectType")}`);
-  const body = encodeURIComponent([
-    `Name: ${data.get("name")}`,
-    `Phone: ${data.get("phone")}`,
-    `Email: ${data.get("email") || "Not provided"}`,
-    `Project type: ${data.get("projectType")}`,
-    `Location: ${data.get("location") || "Not provided"}`,
-    "",
-    "Requirements:",
-    data.get("requirements") || "Not provided",
-  ].join("\n"));
-  window.location.href = `mailto:${BUSINESS_CONTACT.email}?subject=${subject}&body=${body}`;
-  setFeedback("Your email app should open with an enquiry draft. Send it there to contact SAFA CONSTRUCTION.");
+  const submitButton = contactForm.querySelector("button[type='submit']");
+  const formData = {
+    full_name: data.get("name"),
+    email: data.get("email") || "",
+    phone: data.get("phone"),
+    location: data.get("location") || "",
+  };
+  let resource = "enquiries";
+  if (quoteRequest && latestEstimate) {
+    resource = "estimates";
+    Object.assign(formData, {
+      area: latestEstimate.area,
+      house_type: latestEstimate.houseType,
+      floors: latestEstimate.floors,
+      quality: latestEstimate.quality,
+      estimated_low: Math.round(latestEstimate.estimateTotal * 0.9),
+      estimated_high: Math.round(latestEstimate.estimateTotal * 1.1),
+      scope: {
+        baseRate: latestEstimate.baseRate,
+        addOns: latestEstimate.additions,
+        contingency: latestEstimate.contingency,
+        requirements: data.get("requirements") || "",
+      },
+    });
+  } else {
+    Object.assign(formData, {
+      project_type: data.get("projectType") || "",
+      requirements: data.get("requirements") || "",
+    });
+  }
+  submitButton.disabled = true;
+  setFeedback(resource === "estimates" ? "Sending your quotation request securely…" : "Sending your enquiry securely…");
+  try {
+    const response = await fetch("/api/public-data", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      cache: "no-store",
+      body: JSON.stringify({ resource, data: formData }),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "Your request could not be sent. Please try again later.");
+    setFeedback(resource === "estimates"
+      ? "Your quotation request was received. The SAFA team can now review it."
+      : "Your enquiry was received. The SAFA team can now review it.");
+    contactForm.reset();
+    quoteRequest = false;
+  } catch (error) {
+    setFeedback(error.message || "Your request could not be sent. Please try again later.");
+  } finally {
+    submitButton.disabled = false;
+  }
 });
 
 const safaChatPanel = document.querySelector("#safa-chat-panel");
@@ -3726,7 +3839,7 @@ const requestSafaChatReply = async (message) => {
     return getLocalSafaChatReply(message);
   }
   try {
-    const response = await fetch("/api/chat", {
+    const response = await fetch(isAdminSession ? "/api/chat" : "/api/public-chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

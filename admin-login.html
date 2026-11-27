@@ -4,6 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#08172d" />
+    <script>
+      const siteBase = document.createElement("base");
+      siteBase.href = window.location.protocol === "file:" ? "./" : "/";
+      document.head.append(siteBase);
+    </script>
     <title>Admin sign in | SAFA CONSTRUCTION</title>
     <style>
       :root { color-scheme: dark; font-family: "DM Sans", Arial, sans-serif; background: #08172d; color: #f6f2e8; }
@@ -33,16 +38,24 @@
       <img src="assets/safa-construction-logo-navy.png" alt="SAFA Construction" />
       <p class="eyebrow">RESTRICTED ACCESS</p>
       <h1>Admin sign in</h1>
-      <p>Authorized personnel only. This private account accesses the SAFA Future Lab and does not affect public customer access.</p>
-      <form id="admin-login-form" autocomplete="off">
+      <p>Authorized administrator access only. Customer registration never grants administrator privileges.</p>
+      <form id="admin-login-form" autocomplete="on">
         <label for="admin-email">Admin email<input id="admin-email" name="email" type="email" autocomplete="username" value="safaconstruction62@gmail.com" required maxlength="254" /></label>
         <label for="admin-password">Password
           <span class="password-field">
-            <input id="admin-password" name="password" type="password" autocomplete="off" placeholder="••••••••••••" required maxlength="256" />
+            <input id="admin-password" name="password" type="password" autocomplete="current-password" placeholder="••••••••••••" required maxlength="256" />
             <button id="password-toggle" class="password-toggle" type="button" aria-controls="admin-password" aria-pressed="false">Show</button>
           </span>
         </label>
         <button type="submit">Sign in securely</button>
+      </form>
+      <div id="admin-reset-form">
+        <button id="forgot-password" class="password-toggle" type="button">Forgot password?</button>
+      </div>
+      <form id="admin-new-password-form" autocomplete="new-password" hidden>
+        <label for="new-admin-password">New password<input id="new-admin-password" name="password" type="password" autocomplete="new-password" required minlength="14" maxlength="256" /></label>
+        <label for="confirm-admin-password">Confirm new password<input id="confirm-admin-password" name="confirmation" type="password" autocomplete="new-password" required minlength="14" maxlength="256" /></label>
+        <button type="submit">Update password</button>
       </form>
       <p id="login-status" role="status" aria-live="polite"></p>
       <a class="back" href="index.html">Return to SAFA Construction</a>

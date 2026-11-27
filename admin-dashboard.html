@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f7fb" />
+    <script>
+      const siteBase = document.createElement("base");
+      siteBase.href = window.location.protocol === "file:" ? "./" : "/";
+      document.head.append(siteBase);
+    </script>
+    <meta name="robots" content="noindex,nofollow" />
+    <title>SAFA Admin | Construction management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="admin-dashboard.css" />
+    <script src="admin-dashboard.js" defer></script>
+  </head>
+  <body>
+    <div class="admin-shell">
+      <aside class="sidebar" id="admin-sidebar">
+        <a class="admin-brand" href="/admin" aria-label="SAFA Construction admin home">
+          <img src="assets/safa-construction-logo-navy.png" alt="" />
+          <span><strong>SAFA</strong><small>CONSTRUCTION</small></span>
+        </a>
+        <p class="sidebar-label">WORKSPACE</p>
+        <nav class="admin-nav" aria-label="Admin dashboard sections">
+          <button class="nav-item is-active" data-view="overview"><span>◫</span>Overview</button>
+          <button class="nav-item" data-view="customers"><span>♙</span>Customers</button>
+          <button class="nav-item" data-view="projects"><span>⌂</span>Projects</button>
+          <button class="nav-item" data-view="services"><span>◇</span>Services</button>
+          <button class="nav-item" data-view="enquiries"><span>▤</span>Enquiries</button>
+          <button class="nav-item" data-view="estimates"><span>▧</span>Estimates</button>
+          <button class="nav-item" data-view="project_progress"><span>◷</span>Project tracking</button>
+          <button class="nav-item" data-view="gallery_images"><span>▧</span>Gallery</button>
+          <button class="nav-item" data-view="website_settings"><span>✎</span>Website content</button>
+          <button class="nav-item" data-view="analytics"><span>⌁</span>Analytics</button>
+          <button class="nav-item" data-view="settings"><span>⚙</span>Settings</button>
+        </nav>
+        <div class="sidebar-bottom">
+          <span class="secure-mark">● <span>Private administrator access</span></span>
+          <button class="sign-out" id="sign-out" type="button">↪ <span>Sign out</span></button>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobile-menu" type="button" aria-label="Open dashboard menu" aria-expanded="false">☰</button>
+          <div class="breadcrumbs">SAFA Workspace <span>/</span> <strong id="view-breadcrumb">Overview</strong></div>
+          <div class="topbar-actions"><span class="admin-identity"><i></i><span>Administrator</span></span><a href="/" target="_blank" rel="noopener noreferrer">View website ↗</a></div>
+        </header>
+        <div class="page-content">
+          <div class="page-heading">
+            <div><p class="eyebrow">SAFA CONSTRUCTION · PRIVATE DASHBOARD</p><h1 id="page-title">Overview</h1><p id="page-description">A live view of customer activity and construction operations.</p></div>
+            <div class="heading-actions"><button class="button button-secondary" id="refresh-data" type="button">↻ Refresh</button><button class="button button-primary" id="create-record" type="button" hidden>＋ Add new</button></div>
+          </div>
+          <div id="dashboard-notice" class="notice" role="status" aria-live="polite" hidden></div>
+          <section id="overview-view" class="view-panel">
+            <div class="stat-grid" id="overview-stats"></div>
+            <div class="overview-grid">
+              <section class="panel activity-panel"><div class="panel-heading"><div><h2>Recent enquiries</h2><p>The latest customer requests submitted on the public website.</p></div><button class="text-button" data-open-view="enquiries" type="button">View all →</button></div><div id="recent-enquiries"></div></section>
+              <section class="panel status-panel"><div class="panel-heading"><div><h2>Project status</h2><p>Current visibility and delivery progress.</p></div><button class="text-button" data-open-view="projects" type="button">Manage projects →</button></div><div id="project-status-list"></div></section>
+            </div>
+          </section>
+          <section id="table-view" class="view-panel" hidden>
+            <div class="panel table-panel">
+              <div class="table-toolbar"><div><strong id="table-title"></strong><span id="record-count"></span></div><label class="search-box"><span>⌕</span><input id="table-search" type="search" placeholder="Search records…" aria-label="Search records" /></label></div>
+              <div class="table-scroll"><table><thead id="table-head"></thead><tbody id="table-body"></tbody></table></div>
+              <div id="empty-state" class="empty-state" hidden><span>◇</span><h2>No records yet</h2><p>When information is added or submitted, it will appear here.</p></div>
+            </div>
+          </section>
+          <section id="analytics-view" class="view-panel" hidden>
+            <div class="stat-grid" id="analytics-stats"></div>
+            <section class="panel analytics-panel"><div class="panel-heading"><div><h2>Enquiries by week</h2><p>Based on actual enquiry submission dates in your database.</p></div></div><div id="analytics-chart" class="chart" role="img" aria-label="Enquiries by week"></div></section>
+          </section>
+          <section id="settings-view" class="view-panel" hidden>
+            <section class="panel settings-panel">
+              <div class="panel-heading"><div><h2>Public company contact details</h2><p>Saved details are published to the customer website.</p></div></div>
+              <form id="company-settings-form" class="settings-form">
+                <label class="field"><span>Company name</span><input name="name" maxlength="100" /></label>
+                <label class="field"><span>Phone number</span><input name="phone" type="tel" maxlength="30" /></label>
+                <label class="field"><span>Public email address</span><input name="email" type="email" maxlength="150" /></label>
+                <label class="field"><span>WhatsApp number</span><input name="whatsapp" type="tel" maxlength="30" /></label>
+                <button class="button button-primary" type="submit">Save company details</button>
+              </form>
+            </section>
+            <section class="panel account-settings"><div class="panel-heading"><div><h2>Administrator account</h2><p>Single authorized account: safaconstruction62@gmail.com</p></div></div><a href="/admin/login" class="text-button">Password recovery and reset →</a><p>Administrator accounts are provisioned in Supabase by the project owner. Public customer registration cannot create administrator accounts.</p></section>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <dialog class="record-dialog" id="record-dialog">
+      <form id="record-form" method="dialog">
+        <div class="dialog-heading"><div><p class="eyebrow">SAFA CONSTRUCTION · RECORD</p><h2 id="dialog-title">Add record</h2></div><button class="icon-button" id="close-dialog" type="button" aria-label="Close dialog">×</button></div>
+        <div class="form-fields" id="form-fields"></div>
+        <p id="dialog-error" class="dialog-error" role="alert" hidden></p>
+        <div class="dialog-actions"><button class="button button-secondary" id="cancel-dialog" type="button">Cancel</button><button class="button button-primary" id="save-record" type="submit">Save changes</button></div>
+      </form>
+    </dialog>
+    <input id="gallery-file" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

@@ -2,5 +2,19 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "proxy": {
     "entrypoint": "middleware.ts"
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/admin/login",
+      "destination": "/admin-login.html"
+    },
+    {
+      "source": "/admin/dashboard",
+      "destination": "/admin-dashboard.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin-dashboard.html"
+    }
+  ]
 }

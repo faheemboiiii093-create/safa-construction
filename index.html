@@ -16,7 +16,10 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="customer-portal.css" />
     <script src="script.js" defer></script>
+    <script src="public-website.js" defer></script>
+    <script src="customer-portal.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -71,10 +74,16 @@
         <a href="#tracking">Project updates</a>
         <a href="#planning-assistant">Plan your home</a>
         <a href="#estimate">Cost estimate</a>
-        <a class="nav-cta admin-nav-link" href="admin-login.html">Admin login <span aria-hidden="true">↗</span></a>
+        <a class="nav-cta admin-nav-link admin-login-link" href="https://safa-construction.vercel.app/admin/login">ADMIN LOGIN <span aria-hidden="true">↗</span></a>
         <a class="nav-cta" href="#contact">Get a quote <span aria-hidden="true">↗</span></a>
       </nav>
     </header>
+    <script>
+      if (window.location.protocol !== "file:") {
+        const adminLoginUrl = new URL("/admin/login", window.location.origin).href;
+        document.querySelectorAll(".admin-login-link").forEach((link) => { link.href = adminLoginUrl; });
+      }
+    </script>
 
     <main id="main">
       <section class="hero" aria-labelledby="hero-title">
@@ -233,6 +242,8 @@
             <span class="project-title">A Thoughtful Renewal <span aria-hidden="true">↗</span></span>
           </button>
         </div>
+        <div id="published-projects" class="project-grid published-projects" aria-label="Projects published by SAFA Construction"></div>
+        <div id="published-gallery" class="published-gallery" aria-label="Published project photographs" hidden></div>
         <p class="image-credit">Photos sourced from Unsplash are illustrative only and are not completed SAFA projects. The Karuppayuruni service photo is unchanged.</p>
       </section>
 
@@ -384,12 +395,26 @@
             <span class="tracking-coordinate">SAFA / SITE UPDATES</span>
           </div>
           <div class="tracking-copy">
-            <div class="section-kicker">SAFA DIGITAL TWIN · PREDICTIVE DASHBOARD</div>
+            <div class="section-kicker">SAFA CUSTOMER PORTAL · PROJECT TRACKING</div>
             <h2>Progress you can<br /><em>trust.</em></h2>
-            <p>There are no customer accounts or authorized project records connected to this website. We do not display sample milestones, progress photos, budgets, or pretend to show live site data.</p>
-            <div class="tracking-status"><span class="status-indicator"></span><span>Private project services are not configured</span></div>
-            <p class="tracking-requirement">A secure customer command centre requires authenticated server-side access, private project records, approved documents, and protected photo storage. Schedule and budget risk estimates also require recorded planned and actual data; none are available here.</p>
-            <a class="text-link" href="#contact">Ask about your project updates <span aria-hidden="true">↗</span></a>
+            <p>Sign in to see project milestones connected to your customer profile. Only approved public updates and updates assigned to your account are shown.</p>
+            <div class="tracking-status"><span class="status-indicator"></span><span id="customer-portal-status">Checking secure customer service…</span></div>
+            <div class="customer-portal" id="customer-portal">
+              <form id="customer-auth-form" class="customer-auth-form">
+                <label id="customer-name-label" for="customer-name" hidden>Your name<input id="customer-name" name="full_name" type="text" autocomplete="name" maxlength="100" /></label>
+                <label id="customer-phone-label" for="customer-phone" hidden>Phone number (optional)<input id="customer-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" /></label>
+                <label for="customer-auth-email">Email address<input id="customer-auth-email" name="email" type="email" autocomplete="email" required maxlength="254" /></label>
+                <label for="customer-auth-password">Password<input id="customer-auth-password" name="password" type="password" autocomplete="current-password" required minlength="1" maxlength="128" /><span id="customer-password-hint" class="customer-password-hint" hidden>Use at least 10 characters when creating an account.</span></label>
+                <p id="customer-auth-feedback" class="customer-auth-feedback" role="status" aria-live="polite"></p>
+                <div class="customer-auth-actions">
+                  <button class="customer-auth-submit" type="submit" id="customer-auth-submit">Sign in</button>
+                  <button class="customer-auth-switch" id="customer-auth-switch" type="button">Create account</button>
+                </div>
+              </form>
+              <div id="customer-project-updates" class="customer-project-updates" hidden></div>
+              <button id="customer-sign-out" class="customer-sign-out" type="button" hidden>Sign out</button>
+            </div>
+            <p class="tracking-requirement">Project records are private. If your account has no assigned project updates yet, contact SAFA directly; no sample progress data is displayed.</p>
           </div>
         </div>
       </section>
@@ -527,7 +552,7 @@
           <label for="requirements">Tell us a little about your plans</label><textarea id="requirements" name="requirements" rows="4" maxlength="1500" placeholder="Your ideas, approximate plot or built-up area, and anything else we should know…"></textarea>
           <button class="button button-gold" type="submit">Prepare enquiry <span aria-hidden="true">↗</span></button>
           <p class="form-feedback" id="contact-feedback" aria-live="polite"></p>
-          <p class="form-note">This form prepares an email draft addressed to safaconstruction62@gmail.com in your email app. It does not send or store your details.</p>
+          <p class="form-note">Submitting sends your request to SAFA’s private enquiry system. If the secure service is not configured, your request will not be sent or stored.</p>
         </form>
       </section>
 
@@ -541,7 +566,7 @@
     <footer class="site-footer">
       <a class="brand footer-brand" href="#top" aria-label="SAFA Construction home"><img class="brand-logo" src="assets/safa-construction-logo-navy.png" alt="SAFA Construction" /></a>
       <p>Building Dreams. Creating Legacies.</p>
-      <div class="footer-links"><a href="#about">About</a><a href="#services">Services</a><a href="#projects">Concepts</a><a href="#concierge">FAQs</a><a href="#contact">Contact</a></div>
+      <div class="footer-links"><a href="#about">About</a><a href="#services">Services</a><a href="#projects">Concepts</a><a href="#concierge">FAQs</a><a href="#contact">Contact</a><a class="admin-login-link" href="https://safa-construction.vercel.app/admin/login">ADMIN LOGIN</a></div>
       <button class="footer-intro-replay" id="replay-intro" type="button">Replay SAFA introduction <span aria-hidden="true">↗</span></button>
       <small class="copyright">© <span id="year"></span> SAFA CONSTRUCTION</small>
     </footer>
